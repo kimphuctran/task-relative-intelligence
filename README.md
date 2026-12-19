@@ -8,7 +8,18 @@ Two vision models have the same error rate on a reference line. Inspect the same
 
 [Run this lab](https://kimphuctran.github.io/task-relative-intelligence/) · [Download the standalone lab](https://github.com/kimphuctran/task-relative-intelligence/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
+## Related manuscript
+
+*Robust expert selection under dependence uncertainty*  
+Kim Phuc Tran · **Under review**
+
 [![Worst expected cost as the target line changes in the interactive lab](preview.webp)](https://kimphuctran.github.io/task-relative-intelligence/)
+
+### Research origins
+
+The statistical foundations date to work on process monitoring and measurement error that began in **2014**. Here the crucial observation is whether two inspectors make mistakes on the same items.
+
+An earlier version was titled *Task-Relative Intelligence: Dependence Uncertainty, Robust Coverage and Verification Limits*. The [research implementation](https://github.com/kimphuctran/robust-expert-selection) includes the broader comparison of expert selection methods.
 
 ## A first experiment
 
@@ -62,6 +73,7 @@ The standalone page embeds the same calculation as `model.js`. After editing the
 
 ## Related experiments in this repository
 
-- [Federated product passports](https://kimphuctran.github.io/task-relative-intelligence/experiments/federated-product-passports/) · Can four mills predict the carbon factor at a fifth? [Source and assumptions](experiments/federated-product-passports/)
+- [Federated product passports](https://kimphuctran.github.io/task-relative-intelligence/experiments/federated-product-passports/) · Can four mills predict the carbon factor at a fifth? [Source and assumptions](https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports)  
+  Related manuscript · [*Transferring textile process impact factors between suppliers for use in digital product passports*](https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports#related-manuscript)
 
 [Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)

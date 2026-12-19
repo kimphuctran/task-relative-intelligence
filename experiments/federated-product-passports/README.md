@@ -8,7 +8,18 @@ Four textile mills jointly learn a carbon factor for dyeing. A new mill uses a d
 
 [Run this lab](https://kimphuctran.github.io/task-relative-intelligence/experiments/federated-product-passports/) · [Download the standalone lab](https://github.com/kimphuctran/task-relative-intelligence/raw/refs/heads/master/experiments/federated-product-passports/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
+## Related manuscript
+
+*Transferring textile process impact factors between suppliers for use in digital product passports*  
+Kim Duc Tran, Xianyi Zeng, Xuemei Ding and Kim Phuc Tran · **Under review**
+
 [![Carbon factors for 40 new dye lots in the interactive lab](preview.webp)](https://kimphuctran.github.io/task-relative-intelligence/experiments/federated-product-passports/)
+
+### Research origins
+
+In **2020**, Kim Phuc Tran began leading a federated learning project in healthcare and joined the Tex-CARE Chair on circular fashion. The study brings these two research areas together by asking how a textile supplier can check the uncertainty of an environmental estimate learned at other mills.
+
+The earlier manuscript was titled *FedLCA-DPP: Federated environmental-factor estimation with calibrated uncertainty and tamper-evident evidence for textile digital product passports*.
 
 ## A first experiment
 
@@ -26,7 +37,7 @@ The pooled interval spans 0.89 kg CO₂e per kg and misses 19 of 40 lots. Check 
 
 ## Research question and assumptions
 
-The research on federated learning for digital product passports is joint work by Kim Duc Tran, Xianyi Zeng, Xuemei Ding and Kim Phuc Tran. The simulated mills and batches here illustrate the question independently of that study.
+The mills and batches in this example are synthetic. The results describe the example only.
 
 A shared model can give a plausible estimate yet miss the variation at a new supplier. This synthetic exercise separates federated training from local uncertainty checks for a digital product passport.
 
