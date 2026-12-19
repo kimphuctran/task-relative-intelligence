@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task-relative intelligence · Kim Phuc Tran</title>
+<meta name="description" content="When do two inspectors beat the fallback under a change in conditions?">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e42;--muted:#476075;--line:#d7e1e9;--a:#006859;--tint:#e1f4ee;--b:#ae521d;--c:#6246a9}
+body{margin:0;color:var(--ink);background:#f3f6f8;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+button,select,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--a)}
+button,a,summary{touch-action:manipulation}
+button:hover{filter:brightness(.95)}
+a{color:var(--a);text-underline-offset:3px}
+:focus-visible{outline:3px solid #e8a447;outline-offset:3px}
+header{background:#102b3e;color:white}
+.wrap{width:min(1210px,93%);margin:auto}
+nav,footer,.row,.toolbar,.brand,.tools,.legend,.legend span,.buttons{display:flex;align-items:center}
+nav,footer,.row,.toolbar{justify-content:space-between}
+nav{min-height:74px;padding:12px 0;gap:14px}
+.brand{font-weight:680;gap:13px;font-size:17px}
+.brand svg{height:39px;width:39px}
+.brand small{display:block;color:#b9d1db;font-size:12px;font-weight:450}
+.tools{gap:20px;font-size:13px}
+.tools a{color:white;text-decoration:none}
+.tag{color:#acf3e6;font-size:11px;letter-spacing:1.55px;font-weight:650}
+main{padding:27px 0 8px}
+.kicker{text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:750;color:var(--a)}
+h1{font-size:clamp(28px,3vw,42px);line-height:1.13;letter-spacing:-1.3px;margin:6px 0 11px;font-weight:720}
+p{margin:0}
+#scenario{max-width:950px;color:var(--muted);font-size:16px}
+.toolbar{margin:23px 0 15px;flex-wrap:wrap;gap:12px}
+.buttons,.tools,.legend{flex-wrap:wrap}
+.buttons{gap:7px}
+button{border:1px solid #cdd9e1;background:white;border-radius:8px;font-size:13px;font-weight:600;padding:9px 14px}
+button[aria-pressed=true],button.strong{background:var(--a);border-color:var(--a);color:white}
+button.ghost{padding:5px;color:var(--a);border:none;background:none}
+.grid{display:grid;grid-template-columns:322px minmax(0,1fr);gap:18px;align-items:start}
+.panel{padding:21px 23px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 3px 6px #102e421d}
+h2{font-size:18px;letter-spacing:-.3px;margin:0}
+.control{display:block;padding:18px 0 15px;border-bottom:1px solid #e8eef2;font-weight:550;font-size:14px}
+.control:last-child{border-bottom:none;padding-bottom:0}
+.control output{color:var(--a);font-weight:720;font-variant-numeric:tabular-nums;text-align:right;padding-left:4px}
+input[type=range]{display:block;width:100%;margin:12px 0 1px;height:20px}
+.ends{font-size:11px;color:var(--muted);font-weight:400}
+#try{background:var(--tint);border-radius:12px;padding:17px 19px;font-size:14px;margin-top:16px}
+#try p{margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 15px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px 17px}
+.card:first-child{background:var(--tint);border-color:transparent}
+.card small{display:block;color:var(--muted);font-size:12px}
+.card b{display:block;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2;margin:5px 0}
+.card:first-child b{color:var(--a)}
+.card strong{font-size:13px;font-weight:580}
+.panel .row{gap:6px}
+#unit,.legend{font-size:12px;color:var(--muted)}
+.legend{margin:10px 0 3px;gap:6px 18px;font-weight:550}
+.legend span{gap:6px}
+.legend i{display:block;width:22px;height:0;border-bottom:3px solid}
+#plot{min-width:0;position:relative;margin:0 -4px}
+#plot svg{display:block;width:100%;overflow:visible}
+#tip{position:absolute;background:#fff;color:var(--ink);border:1px solid #c9d7de;border-radius:8px;box-shadow:0 4px 14px #0001;padding:9px 11px;font-size:12px;pointer-events:none;white-space:pre-line;top:14px;max-width:80%;z-index:2}
+.conclusion{background:#132f43;color:#fff;padding:18px 22px 19px;border-radius:13px;margin-top:15px}
+.conclusion h2{color:#9ae6d8;margin:0 0 5px;font-size:18px}
+.conclusion p{font-size:14px;color:#edf4f7}
+details{margin-top:14px;border:1px solid var(--line);border-radius:11px;background:white;padding:13px 19px;font-size:14px}
+details p{margin:9px 0}
+summary{cursor:pointer;font-size:14px;font-weight:650}
+#formula{background:var(--tint);padding:13px;font-family:Georgia,serif;font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+#pinned{font-size:13px;margin:0 0 14px;background:#fff;border-left:4px solid var(--a);padding:12px 16px}
+#pinned div{margin-top:4px;font-variant-numeric:tabular-nums}
+footer{padding:15px 0 22px;font-size:12px;color:var(--muted);gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
+#data{overflow:auto;max-height:350px;margin-top:10px}
+@media(max-width:940px){.grid{grid-template-columns:275px minmax(0,1fr);gap:12px}.panel{padding:17px}.card{padding:12px}.cards{gap:6px}}
+@media(max-width:790px){.grid{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control{padding:10px 0}.control:nth-child(3){border:none}#try{margin:12px 0}.tools .tag{display:none}.buttons{gap:5px}button{padding:9px 11px}.toolbar{margin-top:16px}.tools{gap:10px}}
+@media(max-width:540px){.wrap{width:93%}.panel{padding:15px}.brand{font-size:14px;gap:9px}.brand small{font-size:10px}.brand svg{height:32px;width:32px}.tools a:first-of-type{display:none}main{padding-top:18px}.controls{column-gap:16px}.control .row:first-child{display:block}.control output{padding:0;display:block;text-align:left}.control{font-size:12px}.card small{font-size:11px}.card strong{font-size:12px;line-height:1.2;display:block}.cards{gap:5px}.card{padding:10px}.card b{font-size:19px}.charthead{display:block}.conclusion{padding:16px}#scenario{font-size:14px}.buttons button{font-size:12px;padding:8px}#try{font-size:13px}.control input{margin-top:2px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence">GitHub ↗</a></div></nav></header>
+<main class="wrap">
+<div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
+<div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
+<div id="pinned" hidden></div>
+<div class="grid">
+<aside><section class="panel"><div class="row"><h2>Assumptions</h2><button class="ghost" id="reset">↺ Reset</button></div><div class="controls" id="sliders"></div></section>
+<div id="try"><div class="kicker">Try this</div><p id="exercise"></p></div></aside>
+<div>
+<div id="metrics" class="cards"></div>
+<section class="panel"><div class="row charthead"><h2 id="chart"></h2><span id="unit"></span></div><div id="legend" class="legend"></div><div id="plot"></div></section>
+<div class="conclusion" aria-live="polite"><h2 id="verdict"></h2><p id="detail"></p></div>
+</div></div>
+<details><summary>Model, assumptions and limits</summary><p id="reference"></p><p id="formula"></p><div id="notes"></div></details>
+<details><summary>View numerical results</summary><div id="data"></div></details>
+</main>
+<footer class="wrap"><span>Illustrative simulation · Synthetic inputs · Runs locally in your browser</span><a href="https://github.com/kimphuctran/task-relative-intelligence/blob/master/model.js">Inspect the model ↗</a></footer>
+<script>
+'use strict';
+const model = {
+  title: 'Task-relative intelligence',
+  area: 'Decision theory',
+  question: 'When do two inspectors beat the fallback under a change in conditions?',
+  description: 'Two vision models have the same error rate on a reference line. Inspect the same items with both models to learn how often just one is wrong. Can a fair coin choose between them on a new line at lower cost than manual review?',
+  reference: 'Task-relative intelligence relates a policy’s competence to the decision at hand. This example isolates how paired evidence about common errors changes the shifts a fixed policy can withstand.',
+  controls: [
+    ['Error per model', '%', 15, 40, 1, 18],
+    ['Observed disagreement', '%', 0, 30, 2, 30],
+    ['Paired items', '', 50, 3000, 50, 1000],
+    ['Shift budget', 'nats', 0, 0.6, 0.01, 0.36]
+  ],
+  presets: [
+    ['Pairs add value', [18, 30, 1000, 0.36]],
+    ['Small shift', [18, 30, 1000, 0.12]],
+    ['Overlapping errors', [18, 4, 1000, 0.36]]
+  ],
+  chart: 'Worst expected cost as the target line changes',
+  x: 'KL shift budget (nats)',
+  y: 'Points per 100 items',
+  formula: 'd = max(0, d̂ − √(ln 20 / (2n)))   ·   ρ* = −ln[d + 2√((p − d/2)(1 − p − d/2))]',
+  notes: [
+    'Each model has known reference error p. A mistake costs one point and manual review costs half a point per item. The paired audit records the fraction d̂ of items where exactly one model errs. The one-sided 95% Hoeffding bound d assumes n independent reference items and a sample size fixed in advance.',
+    'The target may change the joint error distribution within the specified Kullback–Leibler budget from a possible reference distribution. The most adverse pairing uses the smallest allowed disagreement. At ρ* the fair random choice can first cost as much as review. Separate audits allow d = 0. These synthetic calculations concern a single task.'
+  ],
+  exercise: 'Start with the paired example. Keep the error and disagreement rates fixed and reduce the audit to 50 items. Which side of the manual review line does the selected policy reach?',
+  run([error, observed, count, budget]) {
+    const p = error / 100;
+    const d = Math.max(0, observed / 100 - Math.sqrt(Math.log(20) / (2 * count)));
+    const critical = q => -Math.log(q + 2 * Math.sqrt((p - q / 2) * (1 - p - q / 2)));
+    // For given disagreement q, the conditional loss of a fair random route
+    // has support 0, 1/2, 1. Its exponential moment decreases with q, so
+    // the smallest feasible q gives the largest KL-robust expected cost.
+    function worst(q, radius) {
+      if (radius === 0) return 100 * p;
+      const a = 1 - p - q / 2;
+      const b = p - q / 2;
+      if (radius >= -Math.log(b)) return 100;
+      // Subtract 1 from each loss before exponentiation for stability.
+      function tilt(t) {
+        const half = q * Math.exp(-t / 2);
+        const z = a * Math.exp(-t) + half + b;
+        const mean = (half / 2 + b) / z;
+        return {mean, kl: t * (mean - 1) - Math.log(z)};
+      }
+      let lo = 0, hi = 1;
+      while (tilt(hi).kl < radius) hi *= 2;
+      for (let i = 0; i < 53; ++i) {
+        const mid = (lo + hi) / 2;
+        if (tilt(mid).kl < radius) lo = mid;
+        else hi = mid;
+      }
+      return 100 * tilt((lo + hi) / 2).mean;
+    }
+    const labels = Array.from({length: 61}, (_, i) => i / 100);
+    const paired = worst(d, budget);
+    const separate = worst(0, budget);
+    const threshold = critical(d);
+    const certified = budget < threshold;
+    const single = budget < critical(0);
+    return {
+      metrics: [
+        ['Disagreement floor', (100 * d).toFixed(2) + '%', '95% lower bound on reference mismatch'],
+        ['Break-even shift', threshold.toFixed(3), 'Nats at the manual review boundary'],
+        ['Paired worst cost', paired.toFixed(2), 'Points per 100 at the selected shift']
+      ],
+      verdict: single ? 'One model already beats manual review' :
+        certified ? 'Only the paired evidence establishes a gain' :
+          'Manual review can match or beat the pair',
+      detail: 'At ' + budget.toFixed(2) + ' nats, the worst cost per 100 is ' +
+        paired.toFixed(2) + ' with paired evidence and ' + separate.toFixed(2) +
+        ' using error rates alone. Manual review costs 50. ' +
+        (d === 0 ? 'The audit cannot rule out identical errors.' : 'The audit limits how often both models fail together.'),
+      labels,
+      lines: [
+        ['Paired audit', labels.map(r => worst(d, r))],
+        ['Separate audits', labels.map(r => worst(0, r))],
+        ['Manual review', labels.map(() => 50)]
+      ]
+    };
+  }
+};
+if(typeof module!=='undefined')module.exports=model;
+
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString('en-GB',{maximumFractionDigits:4}):String(x);
+const withUnit=(x,u)=>fmt(x)+(u==='%'?u:u?' '+u:'');
+const colours=['var(--a)','var(--b)','var(--c)'];
+let vals=model.controls.map(c=>c[5]),last,pinned;
+for(const k of ['area','question','chart','formula','exercise','reference'])$(k).textContent=model[k];
+$('area').textContent=model.area+'   /   '+model.title;
+$('unit').textContent=model.y;$('scenario').textContent=model.description;
+$('notes').innerHTML=model.notes.map(s=>'<p>'+esc(s)+'</p>').join('');
+$('sliders').innerHTML=model.controls.map(([name,u,min,max,step,v],i)=>
+'<label class="control"><span class="row"><span>'+esc(name)+'</span><output id="v'+i+'" for="c'+i+'"></output></span><input id="c'+i+'" aria-label="'+esc(name)+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><span class="row ends"><span>'+fmt(min)+'</span><span>'+fmt(max)+'</span></span></label>').join('');
+$('presets').innerHTML=model.presets.map(([n],i)=>'<button data-preset="'+i+'">'+esc(n)+'</button>').join('');
+function graph({labels,lines}){
+ const plot=$('plot'),W=Math.max(248,Math.floor(plot.clientWidth)),H=W<470?228:252;
+ const all=lines.flatMap(a=>a[1]),min=Math.min(...all),max=Math.max(...all),range=(max-min)||Math.abs(max)||1;
+ const round=x=>Number(x.toPrecision(10));
+ const dim=range/4,order=10**Math.floor(Math.log10(dim)),step=order*[1,1.5,2,2.5,3,4,5,6,8,10].find(v=>v>=dim/order);
+ let lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+ if(lo===hi){lo-=step;hi+=step}
+ const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>round(lo+i*step)).map(x=>Math.abs(x)<step*.00001?0:x);
+ const L=Math.max(34,...ticks.map(v=>String(fmt(v)).length*7.5+10)),R=W-Math.max(20,fmt(labels.at(-1)).length*3.8+3),T=16,B=H-46;
+ const X=i=>L+(R-L)*i/(labels.length-1),Y=y=>B-(B-T)*(y-lo)/(hi-lo);
+ const txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+esc(s)+'</text>';
+ let svg='<svg role="img" aria-label="'+esc(model.chart)+'" viewBox="0 0 '+W+' '+H+'" fill="#466071" font-size="12">';
+ for(const t of ticks)svg+='<path d="M'+L+' '+Y(t)+'H'+R+'" stroke="'+(t===0?'#99acb7':'#dce5eb')+'"/>'+txt(L-9,Y(t)+4,fmt(t),'end');
+ const n=Math.max(1,Math.min(labels.length-1,Math.floor((R-L)/Math.max(58,...labels.map(x=>fmt(x).length*8+9)))));
+ for(let i=0;i<=n;i++){let j=Math.round(i*(labels.length-1)/n);svg+=txt(X(j),B+19,fmt(labels[j]))}
+ svg+=txt((L+R)/2,H-3,model.x);
+ lines.forEach(([_,ys],j)=>{
+ const path=ys.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join('');
+ svg+='<path d="'+path+'" stroke="'+colours[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-dasharray="'+['none','8 4','3 4'][j]+'"/>';
+ ys.forEach((y,i)=>{if(ys.length<=16||i===ys.length-1)svg+='<circle cx="'+X(i)+'" cy="'+Y(y)+'" r="3" fill="'+colours[j]+'" stroke="white" stroke-width="1"/>'});
+ });
+ svg+='<path id="pointer" stroke="#778f9d" stroke-dasharray="3 3" fill="none"/></svg>';
+ plot.innerHTML=svg+'<div id="tip" hidden></div>';
+ $('legend').innerHTML=lines.map(([s],i)=>'<span><i style="border-color:'+colours[i]+';border-bottom-style:'+['solid','dashed','dotted'][i]+'"></i>'+esc(s)+'</span>').join('');
+ plot.onpointermove=e=>{
+ const x=(e.clientX-plot.getBoundingClientRect().left)*W/plot.clientWidth,i=Math.round(Math.max(0,Math.min(1,(x-L)/(R-L)))*(labels.length-1));
+ $('pointer').setAttribute('d','M'+X(i)+' '+T+'V'+B);const tip=$('tip');
+ tip.textContent=[model.x+'  '+fmt(labels[i]),...lines.map(([label,ys])=>label+'  '+fmt(ys[i]))].join('\n');
+ tip.hidden=false;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,X(i)+(X(i)<W/2?10:-tip.offsetWidth-10)))+'px';
+ };
+ plot.onpointerleave=()=>{$('tip').hidden=true;$('pointer').removeAttribute('d')};
+}
+function rows(r){return [[model.x,...r.lines.map(x=>x[0])],...r.labels.map((v,i)=>[v,...r.lines.map(x=>x[1][i])])]}
+function record(){return {inputs:model.controls.map((c,i)=>({name:c[0],value:vals[i],unit:c[1]})),result:last}}
+function refresh(){
+ last=model.run(vals.slice());
+ model.controls.forEach((c,i)=>{$('v'+i).textContent=withUnit(vals[i],c[1]);$('c'+i).value=vals[i]});
+ document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',String(model.presets[i][1].every((v,k)=>v===vals[k]))));
+ $('metrics').innerHTML=last.metrics.map(([s,n,t])=>'<div class="card"><strong>'+esc(s)+'</strong><b>'+esc(n)+'</b><small>'+esc(t)+'</small></div>').join('');
+ for(const k of ['verdict','detail'])$(k).textContent=last[k];
+ $('pinned').hidden=!pinned;$('pin').textContent=pinned?'Clear comparison':'Pin comparison';
+ if(pinned)$('pinned').innerHTML='<b>Saved → current</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
+ $('data').innerHTML='<table>'+rows(last).map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+fmt(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table>';
+ graph(last);
+}
+model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
+document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
+$('reset').onclick=()=>{pinned=null;vals=model.controls.map(c=>c[5]);refresh()};
+$('pin').onclick=()=>{pinned=pinned?null:record();refresh()};
+function save(data,ext,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='task-relative-intelligence.'+ext;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+$('csv').onclick=()=>save(rows(last).map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv','text/csv');
+$('json').onclick=()=>save(JSON.stringify({model:model.title,simulation:true,version:1,formula:model.formula,assumptions:model.notes,pinned:pinned||null,current:record()},null,2),'json','application/json');
+window.addEventListener('resize',()=>graph(last));refresh();
+})();
+</script></body></html>
