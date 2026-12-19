@@ -6,9 +6,9 @@
 
 Two vision models have the same error rate on a reference line. Inspect the same items with both models to learn how often just one is wrong. Can a fair coin choose between them on a new line at lower cost than manual review?
 
-[Download the standalone lab](https://github.com/kimphuctran/task-relative-intelligence/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
+[Run this lab](https://kimphuctran.github.io/task-relative-intelligence/) · [Download the standalone lab](https://github.com/kimphuctran/task-relative-intelligence/raw/refs/heads/master/index.html) · [Inspect the calculation](model.js) · [Check the examples](model.test.js)
 
-[![Worst expected cost as the target line changes in the interactive lab](preview.webp)](index.html)
+[![Worst expected cost as the target line changes in the interactive lab](preview.webp)](https://kimphuctran.github.io/task-relative-intelligence/)
 
 ## A first experiment
 
@@ -59,3 +59,9 @@ node scenarios.test.js
 The standalone page embeds the same calculation as `model.js`. After editing the model, use `node sync.js` to refresh the embedded copy. The README table and screenshot reflect the original settings.
 
 [Explore the research software collection](https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc)
+
+## Related experiments in this repository
+
+- [Federated product passports](https://kimphuctran.github.io/task-relative-intelligence/experiments/federated-product-passports/) · Can four mills predict the carbon factor at a fifth? [Source and assumptions](experiments/federated-product-passports/)
+
+[Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)

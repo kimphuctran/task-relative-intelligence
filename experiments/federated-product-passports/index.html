@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federated product passports · Kim Phuc Tran</title>
+<meta name="description" content="Can four mills predict the carbon factor at a fifth?">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e42;--muted:#476075;--line:#d7e1e9;--a:#61509b;--tint:#eeeafb;--b:#ae521d;--c:#6246a9}
+body{margin:0;color:var(--ink);background:#f3f6f8;font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+button,select,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--a)}
+button,a,summary{touch-action:manipulation}
+button:hover{filter:brightness(.95)}
+a{color:var(--a);text-underline-offset:3px}
+:focus-visible{outline:3px solid #e8a447;outline-offset:3px}
+header{background:#102b3e;color:white}
+.wrap{width:min(1210px,93%);margin:auto}
+nav,footer,.row,.toolbar,.brand,.tools,.legend,.legend span,.buttons{display:flex;align-items:center}
+nav,footer,.row,.toolbar{justify-content:space-between}
+nav{min-height:74px;padding:12px 0;gap:14px}
+.brand{font-weight:680;gap:13px;font-size:17px}
+.brand svg{height:39px;width:39px}
+.brand small{display:block;color:#b9d1db;font-size:12px;font-weight:450}
+.tools{gap:20px;font-size:13px}
+.tools a{color:white;text-decoration:none}
+.tag{color:#acf3e6;font-size:11px;letter-spacing:1.55px;font-weight:650}
+main{padding:27px 0 8px}
+.kicker{text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:750;color:var(--a)}
+h1{font-size:clamp(28px,3vw,42px);line-height:1.13;letter-spacing:-1.3px;margin:6px 0 11px;font-weight:720}
+p{margin:0}
+#scenario{max-width:950px;color:var(--muted);font-size:16px}
+.toolbar{margin:23px 0 15px;flex-wrap:wrap;gap:12px}
+.buttons,.tools,.legend{flex-wrap:wrap}
+.buttons{gap:7px}
+button{border:1px solid #cdd9e1;background:white;border-radius:8px;font-size:13px;font-weight:600;padding:9px 14px}
+button[aria-pressed=true],button.strong{background:var(--a);border-color:var(--a);color:white}
+button.ghost{padding:5px;color:var(--a);border:none;background:none}
+.grid{display:grid;grid-template-columns:322px minmax(0,1fr);gap:18px;align-items:start}
+.panel{padding:21px 23px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 3px 6px #102e421d}
+h2{font-size:18px;letter-spacing:-.3px;margin:0}
+.control{display:block;padding:18px 0 15px;border-bottom:1px solid #e8eef2;font-weight:550;font-size:14px}
+.control:last-child{border-bottom:none;padding-bottom:0}
+.control output{color:var(--a);font-weight:720;font-variant-numeric:tabular-nums;text-align:right;padding-left:4px}
+input[type=range]{display:block;width:100%;margin:12px 0 1px;height:20px}
+.ends{font-size:11px;color:var(--muted);font-weight:400}
+#try{background:var(--tint);border-radius:12px;padding:17px 19px;font-size:14px;margin-top:16px}
+#try p{margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 15px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px 17px}
+.card:first-child{background:var(--tint);border-color:transparent}
+.card small{display:block;color:var(--muted);font-size:12px}
+.card b{display:block;font-size:clamp(20px,2.1vw,30px);letter-spacing:-.8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2;margin:5px 0}
+.card:first-child b{color:var(--a)}
+.card strong{font-size:13px;font-weight:580}
+.panel .row{gap:6px}
+#unit,.legend{font-size:12px;color:var(--muted)}
+.legend{margin:10px 0 3px;gap:6px 18px;font-weight:550}
+.legend span{gap:6px}
+.legend i{display:block;width:22px;height:0;border-bottom:3px solid}
+#plot{min-width:0;position:relative;margin:0 -4px}
+#plot svg{display:block;width:100%;overflow:visible}
+#tip{position:absolute;background:#fff;color:var(--ink);border:1px solid #c9d7de;border-radius:8px;box-shadow:0 4px 14px #0001;padding:9px 11px;font-size:12px;pointer-events:none;white-space:pre-line;top:14px;max-width:80%;z-index:2}
+.conclusion{background:#132f43;color:#fff;padding:18px 22px 19px;border-radius:13px;margin-top:15px}
+.conclusion h2{color:#9ae6d8;margin:0 0 5px;font-size:18px}
+.conclusion p{font-size:14px;color:#edf4f7}
+details{margin-top:14px;border:1px solid var(--line);border-radius:11px;background:white;padding:13px 19px;font-size:14px}
+details p{margin:9px 0}
+summary{cursor:pointer;font-size:14px;font-weight:650}
+#formula{background:var(--tint);padding:13px;font-family:Georgia,serif;font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+#pinned{font-size:13px;margin:0 0 14px;background:#fff;border-left:4px solid var(--a);padding:12px 16px}
+#pinned div{margin-top:4px;font-variant-numeric:tabular-nums}
+footer{padding:15px 0 22px;font-size:12px;color:var(--muted);gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
+#data{overflow:auto;max-height:350px;margin-top:10px}
+@media(max-width:940px){.grid{grid-template-columns:275px minmax(0,1fr);gap:12px}.panel{padding:17px}.card{padding:12px}.cards{gap:6px}}
+@media(max-width:790px){.grid{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control{padding:10px 0}.control:nth-child(3){border:none}#try{margin:12px 0}.tools .tag{display:none}.buttons{gap:5px}button{padding:9px 11px}.toolbar{margin-top:16px}.tools{gap:10px}}
+@media(max-width:540px){.wrap{width:93%}.panel{padding:15px}.brand{font-size:14px;gap:9px}.brand small{font-size:10px}.brand svg{height:32px;width:32px}.tools a:first-of-type{display:none}main{padding-top:18px}.controls{column-gap:16px}.control .row:first-child{display:block}.control output{padding:0;display:block;text-align:left}.control{font-size:12px}.card small{font-size:11px}.card strong{font-size:12px;line-height:1.2;display:block}.cards{gap:5px}.card{padding:10px}.card b{font-size:19px}.charthead{display:block}.conclusion{padding:16px}#scenario{font-size:14px}.buttons button{font-size:12px;padding:8px}#try{font-size:13px}.control input{margin-top:2px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports">GitHub ↗</a></div></nav></header>
+<main class="wrap">
+<div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
+<div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
+<div id="pinned" hidden></div>
+<div class="grid">
+<aside><section class="panel"><div class="row"><h2>Assumptions</h2><button class="ghost" id="reset">↺ Reset</button></div><div class="controls" id="sliders"></div></section>
+<div id="try"><div class="kicker">Try this</div><p id="exercise"></p></div></aside>
+<div>
+<div id="metrics" class="cards"></div>
+<section class="panel"><div class="row charthead"><h2 id="chart"></h2><span id="unit"></span></div><div id="legend" class="legend"></div><div id="plot"></div></section>
+<div class="conclusion" aria-live="polite"><h2 id="verdict"></h2><p id="detail"></p></div>
+</div></div>
+<details><summary>Model, assumptions and limits</summary><p id="reference"></p><p id="formula"></p><div id="notes"></div></details>
+<details><summary>View numerical results</summary><div id="data"></div></details>
+</main>
+<footer class="wrap"><span>Illustrative simulation · Synthetic inputs · Runs locally in your browser</span><a href="https://github.com/kimphuctran/task-relative-intelligence/blob/master/experiments/federated-product-passports/model.js">Inspect the model ↗</a></footer>
+<script>
+'use strict';
+'use strict';
+
+const model = {
+  title: 'Federated product passports',
+  area: 'Industrial AI',
+  question: 'Can four mills predict the carbon factor at a fifth?',
+  description: 'Four textile mills jointly learn a carbon factor for dyeing. A new mill uses a different process. Compare the prediction interval from the four partners with one recalibrated on local batches before using a passport entry.',
+  reference: 'A shared model can give a plausible estimate yet miss the variation at a new supplier. This synthetic exercise separates federated training from local uncertainty checks for a digital product passport.',
+  controls: [
+    ['Mill differences', '%', 0, 30, 2, 12],
+    ['New mill shift', '%', -40, 60, 2, 28],
+    ['Target coverage', '%', 80, 95, 1, 90],
+    ['Local calibration lots', '', 0, 160, 20, 0]
+  ],
+  presets: [
+    ['New process', [12, 28, 90, 0]],
+    ['Local recalibration', [12, 28, 90, 120]],
+    ['Similar process', [12, 0, 90, 0]]
+  ],
+  chart: 'Carbon factors for 40 new dye lots',
+  x: 'Held-out lot number',
+  y: 'kg CO₂e / kg fabric',
+  formula: 'w = Σ nᵢwᵢ / Σ nᵢ    ·    Interval = 2 × exp(w ± q)',
+  notes: [
+    'Each mill fits a mean log ratio wᵢ relative to a fictional factor of 2. One averaging round weights these means by 30, 40, 50 and 60 training lots. Their underlying factors differ from 2 by −d, −d/3, d/3 and d, where d is the mill differences setting. The new mill shift is also relative to 2. All lots have simulated log noise with standard deviation 0.08.',
+    'Rank the absolute log errors on 40 separate lots per partner, or on local calibration lots if available. The radius q is the error at ascending rank ceil((N + 1) × target fraction) among N errors. Coverage on the 40 test lots is descriptive. Transfer to another mill can violate exchangeability. The interval covers one process factor and cannot certify a footprint or the underlying records.'
+  ],
+  exercise: 'Pin the new process and try 120 local calibration lots. Does the shared estimate change? Compare the number of missed lots and the width of the interval.',
+  run([differences, shift, target, localCount]) {
+    // Separate, fixed streams keep test lots paired across all experiments.
+    // The local calibration sample is a prefix of its own stream.
+    function sample(seed, count, offset) {
+      let state = seed;
+      function draw() {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return (state + 0.5) / 4294967296;
+      }
+      return Array.from({length: count}, () => {
+        const z = Math.sqrt(-2 * Math.log(draw())) * Math.cos(2 * Math.PI * draw());
+        return Math.log1p(offset / 100) + 0.08 * z;
+      });
+    }
+    const sum = xs => xs.reduce((a, b) => a + b, 0);
+    const sites = [-1, -1 / 3, 1 / 3, 1].map((scale, i) => {
+      const n = 30 + 10 * i;
+      const offset = differences * scale;
+      const localMean = sum(sample(4185 + 7919 * i, n, offset)) / n;
+      return {n, localMean, offset};
+    });
+    const w = sum(sites.map(s => s.n * s.localMean)) / sum(sites.map(s => s.n));
+    const estimate = 2 * Math.exp(w);
+    const pooled = sites.flatMap((s, i) => sample(52000 + 3203 * i, 40, s.offset));
+    const local = sample(132653, localCount, shift);
+    const test = sample(81331, 40, shift).map(logFactor => 2 * Math.exp(logFactor));
+    function interval(calibration) {
+      const scores = calibration.map(x => Math.abs(x - w)).sort((a, b) => a - b);
+      const rank = Math.ceil((scores.length + 1) * target / 100);
+      const q = scores[rank - 1];
+      const low = 2 * Math.exp(w - q);
+      const high = 2 * Math.exp(w + q);
+      const hits = test.filter(value => value >= low && value <= high).length;
+      return {low, high, hits, coverage: 100 * hits / test.length};
+    }
+    const shared = interval(pooled);
+    const useLocal = localCount > 0;
+    const run = useLocal ? interval(local) : shared;
+    const verdict = !useLocal
+      ? (run.coverage < target ? 'The pooled interval misses the new mill’s target' : 'The pooled interval meets the target in this sample')
+      : (run.coverage < target ? 'Local calibration still falls short in this sample' : 'Local calibration meets the target in this sample');
+    const width = (run.high - run.low).toFixed(2);
+    return {
+      metrics: [
+        ['Shared estimate', estimate.toFixed(2), 'kg CO₂e per kg of dyed fabric'],
+        ['Prediction interval', run.low.toFixed(2) + '–' + run.high.toFixed(2), useLocal ? 'Local calibration' : 'Pooled calibration'],
+        ['Test coverage', run.coverage + '%', run.hits + ' of 40 lots within bounds']
+      ],
+      verdict,
+      detail: useLocal
+        ? 'The pooled interval covers ' + shared.hits + ' lots. The local interval covers ' + run.hits + ' and spans ' + width + ' kg CO₂e per kg. Recalibration changes the bounds while the shared estimate stays fixed.'
+        : 'The pooled interval spans ' + width + ' kg CO₂e per kg and misses ' + (40 - run.hits) + ' of 40 lots. Check local evidence and the process unit before relying on the passport entry.',
+      labels: test.map((_, i) => i + 1),
+      lines: [
+        ['Observed factor', test],
+        ['Lower bound', test.map(() => run.low)],
+        ['Upper bound', test.map(() => run.high)]
+      ]
+    };
+  }
+};
+if(typeof module!=='undefined')module.exports=model;
+
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString('en-GB',{maximumFractionDigits:4}):String(x);
+const withUnit=(x,u)=>fmt(x)+(u==='%'?u:u?' '+u:'');
+const colours=['var(--a)','var(--b)','var(--c)'];
+let vals=model.controls.map(c=>c[5]),last,pinned;
+for(const k of ['area','question','chart','formula','exercise','reference'])$(k).textContent=model[k];
+$('area').textContent=model.area+'   /   '+model.title;
+$('unit').textContent=model.y;$('scenario').textContent=model.description;
+$('notes').innerHTML=model.notes.map(s=>'<p>'+esc(s)+'</p>').join('');
+$('sliders').innerHTML=model.controls.map(([name,u,min,max,step,v],i)=>
+'<label class="control"><span class="row"><span>'+esc(name)+'</span><output id="v'+i+'" for="c'+i+'"></output></span><input id="c'+i+'" aria-label="'+esc(name)+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><span class="row ends"><span>'+fmt(min)+'</span><span>'+fmt(max)+'</span></span></label>').join('');
+$('presets').innerHTML=model.presets.map(([n],i)=>'<button data-preset="'+i+'">'+esc(n)+'</button>').join('');
+function graph({labels,lines}){
+ const plot=$('plot'),W=Math.max(248,Math.floor(plot.clientWidth)),H=W<470?228:252;
+ const all=lines.flatMap(a=>a[1]),min=Math.min(...all),max=Math.max(...all),range=(max-min)||Math.abs(max)||1;
+ const round=x=>Number(x.toPrecision(10));
+ const dim=range/4,order=10**Math.floor(Math.log10(dim)),step=order*[1,1.5,2,2.5,3,4,5,6,8,10].find(v=>v>=dim/order);
+ let lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;
+ if(lo===hi){lo-=step;hi+=step}
+ const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>round(lo+i*step)).map(x=>Math.abs(x)<step*.00001?0:x);
+ const L=Math.max(34,...ticks.map(v=>String(fmt(v)).length*7.5+10)),R=W-Math.max(20,fmt(labels.at(-1)).length*3.8+3),T=16,B=H-46;
+ const X=i=>L+(R-L)*i/(labels.length-1),Y=y=>B-(B-T)*(y-lo)/(hi-lo);
+ const txt=(x,y,s,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+esc(s)+'</text>';
+ let svg='<svg role="img" aria-label="'+esc(model.chart)+'" viewBox="0 0 '+W+' '+H+'" fill="#466071" font-size="12">';
+ for(const t of ticks)svg+='<path d="M'+L+' '+Y(t)+'H'+R+'" stroke="'+(t===0?'#99acb7':'#dce5eb')+'"/>'+txt(L-9,Y(t)+4,fmt(t),'end');
+ const n=Math.max(1,Math.min(labels.length-1,Math.floor((R-L)/Math.max(58,...labels.map(x=>fmt(x).length*8+9)))));
+ for(let i=0;i<=n;i++){let j=Math.round(i*(labels.length-1)/n);svg+=txt(X(j),B+19,fmt(labels[j]))}
+ svg+=txt((L+R)/2,H-3,model.x);
+ lines.forEach(([_,ys],j)=>{
+ const path=ys.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join('');
+ svg+='<path d="'+path+'" stroke="'+colours[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-dasharray="'+['none','8 4','3 4'][j]+'"/>';
+ ys.forEach((y,i)=>{if(ys.length<=16||i===ys.length-1)svg+='<circle cx="'+X(i)+'" cy="'+Y(y)+'" r="3" fill="'+colours[j]+'" stroke="white" stroke-width="1"/>'});
+ });
+ svg+='<path id="pointer" stroke="#778f9d" stroke-dasharray="3 3" fill="none"/></svg>';
+ plot.innerHTML=svg+'<div id="tip" hidden></div>';
+ $('legend').innerHTML=lines.map(([s],i)=>'<span><i style="border-color:'+colours[i]+';border-bottom-style:'+['solid','dashed','dotted'][i]+'"></i>'+esc(s)+'</span>').join('');
+ plot.onpointermove=e=>{
+ const x=(e.clientX-plot.getBoundingClientRect().left)*W/plot.clientWidth,i=Math.round(Math.max(0,Math.min(1,(x-L)/(R-L)))*(labels.length-1));
+ $('pointer').setAttribute('d','M'+X(i)+' '+T+'V'+B);const tip=$('tip');
+ tip.textContent=[model.x+'  '+fmt(labels[i]),...lines.map(([label,ys])=>label+'  '+fmt(ys[i]))].join('\n');
+ tip.hidden=false;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,X(i)+(X(i)<W/2?10:-tip.offsetWidth-10)))+'px';
+ };
+ plot.onpointerleave=()=>{$('tip').hidden=true;$('pointer').removeAttribute('d')};
+}
+function rows(r){return [[model.x,...r.lines.map(x=>x[0])],...r.labels.map((v,i)=>[v,...r.lines.map(x=>x[1][i])])]}
+function record(){return {inputs:model.controls.map((c,i)=>({name:c[0],value:vals[i],unit:c[1]})),result:last}}
+function refresh(){
+ last=model.run(vals.slice());
+ model.controls.forEach((c,i)=>{$('v'+i).textContent=withUnit(vals[i],c[1]);$('c'+i).value=vals[i]});
+ document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',String(model.presets[i][1].every((v,k)=>v===vals[k]))));
+ $('metrics').innerHTML=last.metrics.map(([s,n,t])=>'<div class="card"><strong>'+esc(s)+'</strong><b>'+esc(n)+'</b><small>'+esc(t)+'</small></div>').join('');
+ for(const k of ['verdict','detail'])$(k).textContent=last[k];
+ $('pinned').hidden=!pinned;$('pin').textContent=pinned?'Clear comparison':'Pin comparison';
+ if(pinned)$('pinned').innerHTML='<b>Saved → current</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
+ $('data').innerHTML='<table>'+rows(last).map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+fmt(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table>';
+ graph(last);
+}
+model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
+document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
+$('reset').onclick=()=>{pinned=null;vals=model.controls.map(c=>c[5]);refresh()};
+$('pin').onclick=()=>{pinned=pinned?null:record();refresh()};
+function save(data,ext,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='federated-product-passports.'+ext;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+$('csv').onclick=()=>save(rows(last).map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv','text/csv');
+$('json').onclick=()=>save(JSON.stringify({model:model.title,simulation:true,version:1,formula:model.formula,assumptions:model.notes,pinned:pinned||null,current:record()},null,2),'json','application/json');
+window.addEventListener('resize',()=>graph(last));refresh();
+})();
+</script></body></html>
