@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Federated product passports · Kim Phuc Tran</title>
+<title>Federated product passports · Kim Duc Tran · Xianyi Zeng · Xuemei Ding · Kim Phuc Tran</title>
+<meta name="author" content="Kim Duc Tran">
+<meta name="author" content="Xianyi Zeng">
+<meta name="author" content="Xuemei Ding">
+<meta name="author" content="Kim Phuc Tran">
 <meta name="description" content="Can four mills predict the carbon factor at a fifth?">
 <style>
 *{box-sizing:border-box}
@@ -76,10 +80,19 @@ td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
 @media(max-width:940px){.grid{grid-template-columns:275px minmax(0,1fr);gap:12px}.panel{padding:17px}.card{padding:12px}.cards{gap:6px}}
 @media(max-width:790px){.grid{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control{padding:10px 0}.control:nth-child(3){border:none}#try{margin:12px 0}.tools .tag{display:none}.buttons{gap:5px}button{padding:9px 11px}.toolbar{margin-top:16px}.tools{gap:10px}}
 @media(max-width:540px){.wrap{width:93%}.panel{padding:15px}.brand{font-size:14px;gap:9px}.brand small{font-size:10px}.brand svg{height:32px;width:32px}.tools a:first-of-type{display:none}main{padding-top:18px}.controls{column-gap:16px}.control .row:first-child{display:block}.control output{padding:0;display:block;text-align:left}.control{font-size:12px}.card small{font-size:11px}.card strong{font-size:12px;line-height:1.2;display:block}.cards{gap:5px}.card{padding:10px}.card b{font-size:19px}.charthead{display:block}.conclusion{padding:16px}#scenario{font-size:14px}.buttons button{font-size:12px;padding:8px}#try{font-size:13px}.control input{margin-top:2px}}
+.brand svg,.tools{flex-shrink:0}
+.brand small{color:#9ae6d8;font-size:10px;font-weight:650;letter-spacing:1.55px;text-transform:uppercase;margin-bottom:3px}
+.authors{display:flex;flex-wrap:wrap;column-gap:13px;font-size:16px;line-height:1.5}
+.authors span{white-space:nowrap}
+.authors span+span{position:relative}
+.authors span+span:before{content:"";position:absolute;left:-8px;top:calc(50% - 1.5px);height:3px;width:3px;border-radius:50%;background:#79baaf}
+@media(max-width:940px){.authors{font-size:14px}.tools .tag{display:none}}
+@media(max-width:790px){.authors{display:block}.authors span{display:block}.authors span+span:before{display:none}.brand small{font-size:9px}}
+@media(max-width:360px){.brand svg{display:none}}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div><small>Research authors</small><div class="authors"><span>Kim Duc Tran</span> <span>Xianyi Zeng</span> <span>Xuemei Ding</span> <span>Kim Phuc Tran</span></div></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports">GitHub ↗</a></div></nav></header>
 <main class="wrap">
 <div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
 <div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>

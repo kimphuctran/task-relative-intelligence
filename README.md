@@ -74,6 +74,7 @@ The standalone page embeds the same calculation as `model.js`. After editing the
 ## Related experiments in this repository
 
 - [Federated product passports](https://kimphuctran.github.io/task-relative-intelligence/experiments/federated-product-passports/) · Can four mills predict the carbon factor at a fifth? [Source and assumptions](https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports)  
-  Related manuscript · [*Transferring textile process impact factors between suppliers for use in digital product passports*](https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports#related-manuscript)
+  Related manuscript · [*Transferring textile process impact factors between suppliers for use in digital product passports*](https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports#related-manuscript)  
+  Kim Duc Tran, Xianyi Zeng, Xuemei Ding and Kim Phuc Tran
 
 [Browse all 17 interactive research labs](https://kimphuctran.github.io/public-investment-lab/experiments/)
