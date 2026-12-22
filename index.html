@@ -76,10 +76,22 @@ td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
 @media(max-width:940px){.grid{grid-template-columns:275px minmax(0,1fr);gap:12px}.panel{padding:17px}.card{padding:12px}.cards{gap:6px}}
 @media(max-width:790px){.grid{display:block}.controls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}.control{padding:10px 0}.control:nth-child(3){border:none}#try{margin:12px 0}.tools .tag{display:none}.buttons{gap:5px}button{padding:9px 11px}.toolbar{margin-top:16px}.tools{gap:10px}}
 @media(max-width:540px){.wrap{width:93%}.panel{padding:15px}.brand{font-size:14px;gap:9px}.brand small{font-size:10px}.brand svg{height:32px;width:32px}.tools a:first-of-type{display:none}main{padding-top:18px}.controls{column-gap:16px}.control .row:first-child{display:block}.control output{padding:0;display:block;text-align:left}.control{font-size:12px}.card small{font-size:11px}.card strong{font-size:12px;line-height:1.2;display:block}.cards{gap:5px}.card{padding:10px}.card b{font-size:19px}.charthead{display:block}.conclusion{padding:16px}#scenario{font-size:14px}.buttons button{font-size:12px;padding:8px}#try{font-size:13px}.control input{margin-top:2px}}
+
+#lab-language{border-radius:8px;background:#fff;color:#143447;border:1px solid #aac5cf;padding:8px 10px;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer}
+#lab-language:focus-visible{outline:3px solid #f5b04a;outline-offset:3px}
+
+nav,footer{flex-wrap:wrap}
+.brand,.legend span,.control,.card,.panel,aside,.grid>*{min-width:0}
+.card,.control,.legend,#tip,#formula,button,h1,h2,.kicker{overflow-wrap:anywhere;hyphens:auto}
+.control output{flex-shrink:0;max-width:48%}
+.control input{min-width:0}
+.legend i{flex:none}
+@media(max-width:940px){.tools{gap:12px}.tools .tag{display:none}.control .row:first-child{flex-wrap:wrap}.control output{max-width:none;padding-left:0}}
+@media(max-width:620px){nav{gap:10px}.tools{justify-content:space-between;width:100%}.tools a:first-of-type{display:inline}.tools{gap:6px}.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px}.card small{grid-column:1}.card b{grid-column:2;grid-row:1/3;max-width:42vw;text-align:right}.control output{max-width:none}footer{gap:10px}}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div>Kim Phuc Tran<small>ENSAIT · Université de Lille · GEMTEX</small></div></div><div class="tools"><select id="lab-language" aria-label="Language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence">GitHub ↗</a></div></nav></header>
 <main class="wrap">
 <div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
 <div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
@@ -184,14 +196,120 @@ if(typeof module!=='undefined')module.exports=model;
 
 </script>
 <script>
-(()=>{
+((base)=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString('en-GB',{maximumFractionDigits:4}):String(x);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const languages=['en','fr','vi','nl'], storageKey='kpt-lab-language';
+const picker=document.getElementById('lab-language');
+const requested=new URLSearchParams(location.search).get('lang');
+let preferred;
+try{preferred=localStorage.getItem(storageKey)}catch{}
+let lang=[requested,preferred,'en'].find(code=>languages.includes(code));
+function applyLanguage(code){
+ lang=code;
+ document.documentElement.lang=lang;
+ picker.value=lang;
+ picker.setAttribute('aria-label',t('Language'));
+ try{localStorage.setItem(storageKey,lang)}catch{}
+}
+picker.onchange=()=>{
+ const next=picker.value;
+ try{const u=new URL(location.href);u.searchParams.set('lang',next);history.replaceState(history.state,'',u)}catch{}
+ renderLanguage(next);
+};
+const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString(({en:'en-GB',fr:'fr-FR',vi:'vi-VN',nl:'nl-NL'})[lang],{maximumFractionDigits:4}):String(x);
 const withUnit=(x,u)=>fmt(x)+(u==='%'?u:u?' '+u:'');
 const colours=['var(--a)','var(--b)','var(--c)'];
-let vals=model.controls.map(c=>c[5]),last,pinned;
+// Display strings are kept separate from the model and its numeric arrays.
+// Each entry gives the French, Vietnamese and Dutch versions, in that order.
+const translations={
+ "Language":["Langue","Ngôn ngữ","Taal"],
+ "RESEARCH LAB":["LABO DE RECHERCHE","PHÒNG NGHIÊN CỨU","ONDERZOEKSLAB"],
+ "Research authors":["Auteurs de l’étude","Tác giả nghiên cứu","Onderzoekers"],
+ "All projects ↗":["Tous les projets ↗","Tất cả dự án ↗","Alle projecten ↗"],
+ "Scenarios":["Scénarios","Kịch bản","Scenario’s"],
+ "Pin comparison":["Épingler pour comparer","Ghim để so sánh","Vastzetten om te vergelijken"],
+ "Clear comparison":["Effacer la comparaison","Bỏ so sánh","Vergelijking wissen"],
+ "Saved → current":["Enregistré → actuel","Đã lưu → hiện tại","Opgeslagen → huidig"],
+ "Export CSV ↓":["Exporter en CSV ↓","Xuất CSV ↓","CSV exporteren ↓"],
+ "Save JSON ↓":["Enregistrer en JSON ↓","Lưu JSON ↓","JSON opslaan ↓"],
+ "Assumptions":["Hypothèses","Giả định","Aannames"],
+ "↺ Reset":["↺ Réinitialiser","↺ Đặt lại","↺ Herstellen"],
+ "Try this":["À vous de jouer","Hãy thử","Probeer dit"],
+ "Model, assumptions and limits":["Modèle, hypothèses et limites","Mô hình, giả định và giới hạn","Model, aannames en beperkingen"],
+ "View numerical results":["Afficher les résultats chiffrés","Xem kết quả dạng số","Numerieke resultaten bekijken"],
+ "Illustrative simulation · Synthetic inputs · Runs locally in your browser":["Simulation illustrative · Données synthétiques · Calcul dans votre navigateur","Mô phỏng minh họa · Dữ liệu giả lập · Chạy cục bộ trên trình duyệt","Illustratieve simulatie · Synthetische gegevens · Draait lokaal in uw browser"],
+ "Inspect the model ↗":["Voir le modèle ↗","Xem mô hình ↗","Model bekijken ↗"],
+ "Task-relative intelligence":["Intelligence relative à la tâche","Trí tuệ theo nhiệm vụ","Taakgebonden intelligentie"],
+ "Decision theory":["Théorie de la décision","Lý thuyết quyết định","Beslissingstheorie"],
+ "When do two inspectors beat the fallback under a change in conditions?":["Quand deux contrôleurs surpassent-ils la solution de repli si les conditions changent ?","Khi điều kiện thay đổi, khi nào hai bộ kiểm tra tốt hơn phương án dự phòng?","Wanneer presteren twee inspecteurs bij veranderende omstandigheden beter dan de terugvaloptie?"],
+ "Two vision models have the same error rate on a reference line. Inspect the same items with both models to learn how often just one is wrong. Can a fair coin choose between them on a new line at lower cost than manual review?":["Deux modèles de vision ont le même taux d’erreur sur une ligne de référence. Examinez les mêmes articles avec les deux modèles pour mesurer la fréquence des erreurs d’un seul modèle. Sur une nouvelle ligne, tirer à pile ou face peut-il coûter moins cher qu’un contrôle manuel ?","Hai mô hình thị giác có cùng tỷ lệ lỗi trên dây chuyền chuẩn. Hãy dùng cả hai kiểm tra cùng sản phẩm để đo tần suất chỉ một mô hình sai. Trên dây chuyền mới, chọn mô hình bằng đồng xu cân bằng có thể rẻ hơn kiểm tra thủ công không?","Twee beeldmodellen hebben hetzelfde foutpercentage op een referentielijn. Controleer dezelfde producten met beide modellen om te zien hoe vaak er precies één fout zit. Kan een eerlijke muntworp op een nieuwe lijn goedkoper zijn dan handmatige controle?"],
+ "Task-relative intelligence relates a policy’s competence to the decision at hand. This example isolates how paired evidence about common errors changes the shifts a fixed policy can withstand.":["L’intelligence relative à la tâche évalue une stratégie selon la décision à prendre. Cet exemple isole l’effet des données appariées sur les erreurs communes et sur les changements qu’une stratégie fixe peut supporter.","Trí tuệ theo nhiệm vụ đánh giá năng lực của một chính sách theo quyết định cụ thể. Ví dụ này tách riêng tác động của dữ liệu ghép cặp về lỗi chung đến mức dịch chuyển mà một chính sách cố định chịu được.","Taakgebonden intelligentie beoordeelt een strategie in het licht van de beslissing. Dit voorbeeld laat zien hoe gepaarde gegevens over gedeelde fouten bepalen welke verschuivingen een vaste strategie aankan."],
+ "Error per model":["Erreur par modèle","Tỷ lệ lỗi mỗi mô hình","Fouten per model"],
+ "Observed disagreement":["Désaccord observé","Mức bất đồng quan sát được","Waargenomen verschil"],
+ "Paired items":["Articles appariés","Sản phẩm ghép cặp","Gepaarde producten"],
+ "Shift budget":["Budget de décalage","Ngân sách dịch chuyển","Verschuivingsbudget"],
+ "nats":["nats","nats","nats"],
+ "Pairs add value":["Intérêt de l’appariement","Lợi ích của ghép cặp","Meerwaarde van paren"],
+ "Small shift":["Faible décalage","Dịch chuyển nhỏ","Kleine verschuiving"],
+ "Overlapping errors":["Erreurs communes","Lỗi trùng nhau","Overlappende fouten"],
+ "Worst expected cost as the target line changes":["Coût attendu maximal selon l’évolution de la ligne cible","Chi phí kỳ vọng cao nhất khi dây chuyền đích thay đổi","Hoogste verwachte kosten bij verandering van de doellijn"],
+ "KL shift budget (nats)":["Budget de décalage KL (nats)","Ngân sách dịch chuyển KL (nat)","KL-verschuivingsbudget (nat)"],
+ "Points per 100 items":["Points pour 100 articles","Điểm trên 100 sản phẩm","Punten per 100 producten"],
+ "d = max(0, d̂ − √(ln 20 / (2n)))   ·   ρ* = −ln[d + 2√((p − d/2)(1 − p − d/2))]":["d = max(0, d̂ − √(ln 20 / (2n)))   ·   ρ* = −ln[d + 2√((p − d/2)(1 − p − d/2))]","d = max(0, d̂ − √(ln 20 / (2n)))   ·   ρ* = −ln[d + 2√((p − d/2)(1 − p − d/2))]","d = max(0, d̂ − √(ln 20 / (2n)))   ·   ρ* = −ln[d + 2√((p − d/2)(1 − p − d/2))]"],
+ "Each model has known reference error p. A mistake costs one point and manual review costs half a point per item. The paired audit records the fraction d̂ of items where exactly one model errs. The one-sided 95% Hoeffding bound d assumes n independent reference items and a sample size fixed in advance.":["Chaque modèle a un taux d’erreur de référence connu p. Une erreur coûte un point et le contrôle manuel un demi-point par article. L’audit apparié mesure la fraction d̂ des articles pour lesquels un seul modèle se trompe. La borne unilatérale de Hoeffding à 95 % d suppose n articles de référence indépendants et une taille d’échantillon fixée à l’avance.","Mỗi mô hình có tỷ lệ lỗi chuẩn p đã biết. Mỗi lỗi tốn một điểm, kiểm tra thủ công tốn nửa điểm mỗi sản phẩm. Kiểm tra ghép cặp ghi tỷ lệ d̂ sản phẩm mà chỉ một mô hình sai. Cận Hoeffding một phía 95% d giả định n sản phẩm chuẩn độc lập và cỡ mẫu định trước.","Elk model heeft een bekende referentiefoutkans p. Een fout kost één punt en handmatige controle een half punt per product. De gepaarde controle meet de fractie d̂ waarvoor precies één model faalt. De eenzijdige 95%-Hoeffdinggrens d veronderstelt n onafhankelijke referentieproducten en een vooraf vastgelegde steekproefgrootte."],
+ "The target may change the joint error distribution within the specified Kullback–Leibler budget from a possible reference distribution. The most adverse pairing uses the smallest allowed disagreement. At ρ* the fair random choice can first cost as much as review. Separate audits allow d = 0. These synthetic calculations concern a single task.":["La distribution conjointe des erreurs peut s’écarter d’une référence possible dans le budget de Kullback–Leibler fixé. L’appariement le plus défavorable minimise le désaccord permis. À ρ*, le tirage équiprobable peut pour la première fois coûter autant que le contrôle. Des audits séparés permettent d = 0. Ces calculs synthétiques portent sur une tâche.","Phân phối lỗi đồng thời ở đích có thể lệch khỏi một phân phối chuẩn khả dĩ trong ngân sách Kullback–Leibler đã đặt. Ghép cặp bất lợi nhất dùng mức bất đồng nhỏ nhất cho phép. Tại ρ*, lựa chọn đồng xác suất lần đầu có thể tốn ngang kiểm tra thủ công. Kiểm tra riêng cho phép d = 0. Phép tính mô phỏng này xét một nhiệm vụ.","De gezamenlijke foutverdeling mag op de doellijn binnen het Kullback–Leiblerbudget afwijken van een mogelijke referentieverdeling. De ongunstigste koppeling gebruikt het kleinste toegestane verschil. Bij ρ* kan de eerlijke loting voor het eerst evenveel kosten als controle. Aparte controles laten d = 0 toe. Deze simulatie betreft één taak."],
+ "Start with the paired example. Keep the error and disagreement rates fixed and reduce the audit to 50 items. Which side of the manual review line does the selected policy reach?":["Partez de l’exemple apparié. Gardez les taux d’erreur et de désaccord fixes et limitez l’audit à 50 articles. De quel côté de la ligne de contrôle manuel arrive la stratégie choisie ?","Bắt đầu từ ví dụ ghép cặp. Giữ nguyên tỷ lệ lỗi và bất đồng, giảm số sản phẩm kiểm tra xuống 50. Chính sách đã chọn nằm phía nào của đường kiểm tra thủ công?","Begin met het gepaarde voorbeeld. Houd het fout- en verschilpercentage gelijk en beperk de controle tot 50 producten. Aan welke kant van de lijn voor handmatige controle komt de strategie uit?"],
+ "Disagreement floor":["Désaccord minimal","Cận dưới bất đồng","Minimumverschil"],
+ "#% lower bound on reference mismatch":["Borne inférieure à #% du désaccord de référence","Cận dưới #% của bất đồng chuẩn","Ondergrens van #% voor het referentieverschil"],
+ "Break-even shift":["Décalage d’équilibre","Dịch chuyển hòa vốn","Omslagpunt"],
+ "Nats at the manual review boundary":["Nats au seuil du contrôle manuel","Số nat tại ngưỡng kiểm tra thủ công","Nat bij de grens van handmatige controle"],
+ "Paired worst cost":["Coût maximal apparié","Chi phí ghép cặp cao nhất","Hoogste gepaarde kosten"],
+ "Points per # at the selected shift":["Points pour # au décalage choisi","Điểm trên # tại mức dịch chuyển đã chọn","Punten per # bij gekozen verschuiving"],
+ "Paired audit":["Audit apparié","Kiểm tra ghép cặp","Gepaarde controle"],
+ "Separate audits":["Audits séparés","Kiểm tra riêng","Aparte controles"],
+ "Manual review":["Contrôle manuel","Kiểm tra thủ công","Handmatige controle"],
+ "Only the paired evidence establishes a gain":["Seules les données appariées démontrent un gain","Chỉ dữ liệu ghép cặp chứng minh được lợi ích","Alleen gepaarde gegevens tonen winst aan"],
+ "One model already beats manual review":["Un seul modèle surpasse déjà le contrôle manuel","Một mô hình đã vượt kiểm tra thủ công","Eén model verslaat al de handmatige controle"],
+ "Manual review can match or beat the pair":["Le contrôle manuel peut égaler ou surpasser la paire","Kiểm tra thủ công có thể ngang hoặc tốt hơn cặp mô hình","Handmatige controle kan het paar evenaren of verslaan"],
+ "At # nats, the worst cost per # is # with paired evidence and # using error rates alone. Manual review costs #. The audit limits how often both models fail together.":["À # nats, le coût maximal pour # vaut # avec appariement et # avec les seuls taux d’erreur. Le contrôle manuel coûte #. L’audit borne la fréquence des erreurs simultanées.","Ở # nat, chi phí tối đa trên # là # với dữ liệu ghép cặp và # nếu chỉ dùng tỷ lệ lỗi. Kiểm tra thủ công tốn #. Kiểm tra ghép cặp giới hạn tần suất cả hai cùng sai.","Bij # nat bedragen de maximale kosten per # met gepaarde gegevens # en met alleen foutpercentages #. Handmatige controle kost #. De controle begrenst hoe vaak beide modellen tegelijk falen."],
+ "At # nats, the worst cost per # is # with paired evidence and # using error rates alone. Manual review costs #. The audit cannot rule out identical errors.":["À # nats, le coût maximal pour # vaut # avec appariement et # avec les seuls taux d’erreur. Le contrôle manuel coûte #. L’audit ne peut exclure des erreurs identiques.","Ở # nat, chi phí tối đa trên # là # với dữ liệu ghép cặp và # nếu chỉ dùng tỷ lệ lỗi. Kiểm tra thủ công tốn #. Kiểm tra không thể loại trừ các lỗi hoàn toàn trùng nhau.","Bij # nat bedragen de maximale kosten per # met gepaarde gegevens # en met alleen foutpercentages #. Handmatige controle kost #. De controle kan identieke fouten niet uitsluiten."]
+};
+function t(value){
+ if(lang==='en'||typeof value!=='string')return value;
+ const slot=languages.indexOf(lang)-1;
+ if(Object.hasOwn(translations,value))return translations[value][slot];
+ const numbers=[];
+ const key=value.replace(/[−-]?\d+(?:\.\d+)?/g,n=>{numbers.push(n.replace('.',','));return '#'});
+ if(!Object.hasOwn(translations,key))return /[A-Za-z]/.test(value)?value:value.replace(/(\d)\.(?=\d)/g,'$1,');
+ let i=0;
+ return translations[key][slot].replace(/#/g,()=>numbers[i++]);
+}
+function translatedModel(){
+ const m={...base};
+ for(const k of ['area','title','question','description','reference','chart','formula','exercise','x','y'])m[k]=t(base[k]);
+ m.notes=base.notes.map(t);
+ m.controls=base.controls.map(([name,unit,...range])=>[t(name),t(unit),...range]);
+ m.presets=base.presets.map(([name,values])=>[t(name),values]);
+ m.run=values=>{
+  const r=base.run(values);
+  return {...r,metrics:r.metrics.map(row=>row.map(t)),lines:r.lines.map(([name,series])=>[t(name),series]),verdict:t(r.verdict),detail:t(r.detail)};
+ };
+ return m;
+}
+const labels=[...document.querySelectorAll('.tools .tag, .tools a:first-of-type, #csv, #json, aside h2, #reset, #try .kicker, details summary, footer span, footer a, .brand small')].map(el=>[el,el.textContent]);
+const credit=document.title.slice(document.title.indexOf(' · '));
+let vals=base.controls.map(c=>c[5]),last,pinned,model;
+function renderLanguage(code){
+ applyLanguage(code);
+ model=translatedModel();
+ document.title=model.title+credit;
+ document.querySelector('meta[name=description]').content=model.question;
+ for(const [el,label] of labels)el.textContent=t(label);
+ $('presets').setAttribute('aria-label',t('Scenarios'));
+ if(pinned)pinned=record(pinned.inputs.map(x=>x.value));
+
 for(const k of ['area','question','chart','formula','exercise','reference'])$(k).textContent=model[k];
 $('area').textContent=model.area+'   /   '+model.title;
 $('unit').textContent=model.y;$('scenario').textContent=model.description;
@@ -199,6 +317,10 @@ $('notes').innerHTML=model.notes.map(s=>'<p>'+esc(s)+'</p>').join('');
 $('sliders').innerHTML=model.controls.map(([name,u,min,max,step,v],i)=>
 '<label class="control"><span class="row"><span>'+esc(name)+'</span><output id="v'+i+'" for="c'+i+'"></output></span><input id="c'+i+'" aria-label="'+esc(name)+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><span class="row ends"><span>'+fmt(min)+'</span><span>'+fmt(max)+'</span></span></label>').join('');
 $('presets').innerHTML=model.presets.map(([n],i)=>'<button data-preset="'+i+'">'+esc(n)+'</button>').join('');
+model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
+document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
+refresh();
+}
 function graph({labels,lines}){
  const plot=$('plot'),W=Math.max(248,Math.floor(plot.clientWidth)),H=W<470?228:252;
  const all=lines.flatMap(a=>a[1]),min=Math.min(...all),max=Math.max(...all),range=(max-min)||Math.abs(max)||1;
@@ -214,7 +336,7 @@ function graph({labels,lines}){
  for(const t of ticks)svg+='<path d="M'+L+' '+Y(t)+'H'+R+'" stroke="'+(t===0?'#99acb7':'#dce5eb')+'"/>'+txt(L-9,Y(t)+4,fmt(t),'end');
  const n=Math.max(1,Math.min(labels.length-1,Math.floor((R-L)/Math.max(58,...labels.map(x=>fmt(x).length*8+9)))));
  for(let i=0;i<=n;i++){let j=Math.round(i*(labels.length-1)/n);svg+=txt(X(j),B+19,fmt(labels[j]))}
- svg+=txt((L+R)/2,H-3,model.x);
+ svg+=txt(W/2,H-3,model.x);
  lines.forEach(([_,ys],j)=>{
  const path=ys.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join('');
  svg+='<path d="'+path+'" stroke="'+colours[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-dasharray="'+['none','8 4','3 4'][j]+'"/>';
@@ -222,6 +344,8 @@ function graph({labels,lines}){
  });
  svg+='<path id="pointer" stroke="#778f9d" stroke-dasharray="3 3" fill="none"/></svg>';
  plot.innerHTML=svg+'<div id="tip" hidden></div>';
+ const axis=plot.querySelector('text:last-of-type');
+ if(axis&&axis.getComputedTextLength()>W-10){axis.setAttribute('textLength',W-10);axis.setAttribute('lengthAdjust','spacingAndGlyphs')}
  $('legend').innerHTML=lines.map(([s],i)=>'<span><i style="border-color:'+colours[i]+';border-bottom-style:'+['solid','dashed','dotted'][i]+'"></i>'+esc(s)+'</span>').join('');
  plot.onpointermove=e=>{
  const x=(e.clientX-plot.getBoundingClientRect().left)*W/plot.clientWidth,i=Math.round(Math.max(0,Math.min(1,(x-L)/(R-L)))*(labels.length-1));
@@ -232,25 +356,23 @@ function graph({labels,lines}){
  plot.onpointerleave=()=>{$('tip').hidden=true;$('pointer').removeAttribute('d')};
 }
 function rows(r){return [[model.x,...r.lines.map(x=>x[0])],...r.labels.map((v,i)=>[v,...r.lines.map(x=>x[1][i])])]}
-function record(){return {inputs:model.controls.map((c,i)=>({name:c[0],value:vals[i],unit:c[1]})),result:last}}
+function record(values=vals){return {inputs:model.controls.map((c,i)=>({name:c[0],value:values[i],unit:c[1]})),result:model.run(values.slice())}}
 function refresh(){
  last=model.run(vals.slice());
  model.controls.forEach((c,i)=>{$('v'+i).textContent=withUnit(vals[i],c[1]);$('c'+i).value=vals[i]});
  document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',String(model.presets[i][1].every((v,k)=>v===vals[k]))));
  $('metrics').innerHTML=last.metrics.map(([s,n,t])=>'<div class="card"><strong>'+esc(s)+'</strong><b>'+esc(n)+'</b><small>'+esc(t)+'</small></div>').join('');
  for(const k of ['verdict','detail'])$(k).textContent=last[k];
- $('pinned').hidden=!pinned;$('pin').textContent=pinned?'Clear comparison':'Pin comparison';
- if(pinned)$('pinned').innerHTML='<b>Saved → current</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
+ $('pinned').hidden=!pinned;$('pin').textContent=t(pinned?'Clear comparison':'Pin comparison');
+ if(pinned)$('pinned').innerHTML='<b>'+t('Saved → current')+'</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
  $('data').innerHTML='<table>'+rows(last).map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+fmt(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table>';
  graph(last);
 }
-model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
-document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
 $('reset').onclick=()=>{pinned=null;vals=model.controls.map(c=>c[5]);refresh()};
 $('pin').onclick=()=>{pinned=pinned?null:record();refresh()};
 function save(data,ext,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='task-relative-intelligence.'+ext;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 $('csv').onclick=()=>save(rows(last).map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv','text/csv');
 $('json').onclick=()=>save(JSON.stringify({model:model.title,simulation:true,version:1,formula:model.formula,assumptions:model.notes,pinned:pinned||null,current:record()},null,2),'json','application/json');
-window.addEventListener('resize',()=>graph(last));refresh();
-})();
+window.addEventListener('resize',()=>graph(last));renderLanguage(lang);
+})(model);
 </script></body></html>

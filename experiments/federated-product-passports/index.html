@@ -89,10 +89,22 @@ td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
 @media(max-width:940px){.authors{font-size:14px}.tools .tag{display:none}}
 @media(max-width:790px){.authors{display:block}.authors span{display:block}.authors span+span:before{display:none}.brand small{font-size:9px}}
 @media(max-width:360px){.brand svg{display:none}}
+
+#lab-language{border-radius:8px;background:#fff;color:#143447;border:1px solid #aac5cf;padding:8px 10px;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer}
+#lab-language:focus-visible{outline:3px solid #f5b04a;outline-offset:3px}
+
+nav,footer{flex-wrap:wrap}
+.brand,.legend span,.control,.card,.panel,aside,.grid>*{min-width:0}
+.card,.control,.legend,#tip,#formula,button,h1,h2,.kicker{overflow-wrap:anywhere;hyphens:auto}
+.control output{flex-shrink:0;max-width:48%}
+.control input{min-width:0}
+.legend i{flex:none}
+@media(max-width:940px){.tools{gap:12px}.tools .tag{display:none}.control .row:first-child{flex-wrap:wrap}.control output{max-width:none;padding-left:0}}
+@media(max-width:620px){nav{gap:10px}.tools{justify-content:space-between;width:100%}.tools a:first-of-type{display:inline}.tools{gap:6px}.cards{grid-template-columns:1fr}.card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px}.card small{grid-column:1}.card b{grid-column:2;grid-row:1/3;max-width:42vw;text-align:right}.control output{max-width:none}footer{gap:10px}}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div><small>Research authors</small><div class="authors"><span>Kim Duc Tran</span> <span>Xianyi Zeng</span> <span>Xuemei Ding</span> <span>Kim Phuc Tran</span></div></div></div><div class="tools"><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div><small>Research authors</small><div class="authors"><span>Kim Duc Tran</span> <span>Xianyi Zeng</span> <span>Xuemei Ding</span> <span>Kim Phuc Tran</span></div></div></div><div class="tools"><select id="lab-language" aria-label="Language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports">GitHub ↗</a></div></nav></header>
 <main class="wrap">
 <div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
 <div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
@@ -204,14 +216,121 @@ if(typeof module!=='undefined')module.exports=model;
 
 </script>
 <script>
-(()=>{
+((base)=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString('en-GB',{maximumFractionDigits:4}):String(x);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const languages=['en','fr','vi','nl'], storageKey='kpt-lab-language';
+const picker=document.getElementById('lab-language');
+const requested=new URLSearchParams(location.search).get('lang');
+let preferred;
+try{preferred=localStorage.getItem(storageKey)}catch{}
+let lang=[requested,preferred,'en'].find(code=>languages.includes(code));
+function applyLanguage(code){
+ lang=code;
+ document.documentElement.lang=lang;
+ picker.value=lang;
+ picker.setAttribute('aria-label',t('Language'));
+ try{localStorage.setItem(storageKey,lang)}catch{}
+}
+picker.onchange=()=>{
+ const next=picker.value;
+ try{const u=new URL(location.href);u.searchParams.set('lang',next);history.replaceState(history.state,'',u)}catch{}
+ renderLanguage(next);
+};
+const fmt=x=>typeof x==='number'?x!==0&&Math.abs(x)<0.001?x.toExponential(2):x.toLocaleString(({en:'en-GB',fr:'fr-FR',vi:'vi-VN',nl:'nl-NL'})[lang],{maximumFractionDigits:4}):String(x);
 const withUnit=(x,u)=>fmt(x)+(u==='%'?u:u?' '+u:'');
 const colours=['var(--a)','var(--b)','var(--c)'];
-let vals=model.controls.map(c=>c[5]),last,pinned;
+// Display strings are kept separate from the model and its numeric arrays.
+// Each entry gives the French, Vietnamese and Dutch versions, in that order.
+const translations={
+ "Language":["Langue","Ngôn ngữ","Taal"],
+ "RESEARCH LAB":["LABO DE RECHERCHE","PHÒNG NGHIÊN CỨU","ONDERZOEKSLAB"],
+ "Research authors":["Auteurs de l’étude","Tác giả nghiên cứu","Onderzoekers"],
+ "All projects ↗":["Tous les projets ↗","Tất cả dự án ↗","Alle projecten ↗"],
+ "Scenarios":["Scénarios","Kịch bản","Scenario’s"],
+ "Pin comparison":["Épingler pour comparer","Ghim để so sánh","Vastzetten om te vergelijken"],
+ "Clear comparison":["Effacer la comparaison","Bỏ so sánh","Vergelijking wissen"],
+ "Saved → current":["Enregistré → actuel","Đã lưu → hiện tại","Opgeslagen → huidig"],
+ "Export CSV ↓":["Exporter en CSV ↓","Xuất CSV ↓","CSV exporteren ↓"],
+ "Save JSON ↓":["Enregistrer en JSON ↓","Lưu JSON ↓","JSON opslaan ↓"],
+ "Assumptions":["Hypothèses","Giả định","Aannames"],
+ "↺ Reset":["↺ Réinitialiser","↺ Đặt lại","↺ Herstellen"],
+ "Try this":["À vous de jouer","Hãy thử","Probeer dit"],
+ "Model, assumptions and limits":["Modèle, hypothèses et limites","Mô hình, giả định và giới hạn","Model, aannames en beperkingen"],
+ "View numerical results":["Afficher les résultats chiffrés","Xem kết quả dạng số","Numerieke resultaten bekijken"],
+ "Illustrative simulation · Synthetic inputs · Runs locally in your browser":["Simulation illustrative · Données synthétiques · Calcul dans votre navigateur","Mô phỏng minh họa · Dữ liệu giả lập · Chạy cục bộ trên trình duyệt","Illustratieve simulatie · Synthetische gegevens · Draait lokaal in uw browser"],
+ "Inspect the model ↗":["Voir le modèle ↗","Xem mô hình ↗","Model bekijken ↗"],
+ "Federated product passports":["Passeports produits fédérés","Hộ chiếu sản phẩm liên kết","Gefedereerde productpaspoorten"],
+ "Industrial AI":["IA industrielle","AI công nghiệp","Industriële AI"],
+ "Can four mills predict the carbon factor at a fifth?":["Quatre usines peuvent-elles prédire le facteur carbone d’une cinquième ?","Bốn nhà máy có thể dự đoán hệ số phát thải carbon của nhà máy thứ năm không?","Kunnen vier fabrieken de koolstoffactor van een vijfde voorspellen?"],
+ "Four textile mills jointly learn a carbon factor for dyeing. A new mill uses a different process. Compare the prediction interval from the four partners with one recalibrated on local batches before using a passport entry.":["Quatre usines textiles apprennent ensemble un facteur carbone de teinture. Une nouvelle usine utilise un procédé différent. Avant d’utiliser le passeport, comparez l’intervalle de prédiction des partenaires à celui recalibré sur des lots locaux.","Bốn nhà máy dệt cùng học hệ số phát thải carbon khi nhuộm. Nhà máy mới dùng quy trình khác. Trước khi dùng thông tin hộ chiếu, hãy so sánh khoảng dự đoán từ bốn đối tác với khoảng hiệu chuẩn lại trên các lô tại chỗ.","Vier textielfabrieken leren samen een koolstoffactor voor het verven. Een nieuwe fabriek werkt anders. Vergelijk het voorspellingsinterval van de vier partners met een lokaal herijkt interval voordat u de paspoortwaarde gebruikt."],
+ "A shared model can give a plausible estimate yet miss the variation at a new supplier. This synthetic exercise separates federated training from local uncertainty checks for a digital product passport.":["Un modèle partagé peut donner une estimation plausible tout en sous-estimant la variabilité chez un nouveau fournisseur. Cet exercice simulé distingue l’apprentissage fédéré des contrôles locaux d’incertitude pour un passeport numérique de produit.","Mô hình chung có thể cho ước lượng hợp lý nhưng bỏ sót biến thiên ở nhà cung cấp mới. Bài tập mô phỏng này phân biệt huấn luyện liên kết với kiểm tra độ bất định tại chỗ cho hộ chiếu sản phẩm số.","Een gedeeld model kan een plausibele schatting geven en toch de variatie bij een nieuwe leverancier missen. Deze simulatie onderscheidt gefedereerde training van lokale onzekerheidstoetsen voor een digitaal productpaspoort."],
+ "Mill differences":["Écarts entre usines","Chênh lệch giữa các nhà máy","Verschillen tussen fabrieken"],
+ "New mill shift":["Décalage de la nouvelle usine","Độ lệch của nhà máy mới","Verschuiving nieuwe fabriek"],
+ "Target coverage":["Couverture cible","Độ bao phủ mục tiêu","Beoogde dekking"],
+ "Local calibration lots":["Lots d’étalonnage locaux","Lô hiệu chuẩn tại chỗ","Lokale kalibratiepartijen"],
+ "New process":["Nouveau procédé","Quy trình mới","Nieuw proces"],
+ "Local recalibration":["Recalibrage local","Hiệu chuẩn lại tại chỗ","Lokale herijking"],
+ "Similar process":["Procédé similaire","Quy trình tương tự","Vergelijkbaar proces"],
+ "Carbon factors for 40 new dye lots":["Facteurs carbone de 40 nouveaux lots de teinture","Hệ số phát thải carbon của 40 lô nhuộm mới","Koolstoffactoren van 40 nieuwe verfpartijen"],
+ "Held-out lot number":["Numéro du lot de test","Số thứ tự lô kiểm thử","Nummer van de testpartij"],
+ "kg CO₂e / kg fabric":["kg CO₂e / kg de tissu","kg CO₂e / kg vải","kg CO₂e / kg stof"],
+ "w = Σ nᵢwᵢ / Σ nᵢ    ·    Interval = 2 × exp(w ± q)":["w = Σ nᵢwᵢ / Σ nᵢ · Intervalle = 2 × exp(w ± q)","w = Σ nᵢwᵢ / Σ nᵢ · Khoảng = 2 × exp(w ± q)","w = Σ nᵢwᵢ / Σ nᵢ · Interval = 2 × exp(w ± q)"],
+ "Each mill fits a mean log ratio wᵢ relative to a fictional factor of 2. One averaging round weights these means by 30, 40, 50 and 60 training lots. Their underlying factors differ from 2 by −d, −d/3, d/3 and d, where d is the mill differences setting. The new mill shift is also relative to 2. All lots have simulated log noise with standard deviation 0.08.":["Chaque usine estime le logarithme moyen du rapport wᵢ à un facteur fictif de 2. Un tour d’agrégation pondère les moyennes par 30, 40, 50 et 60 lots d’apprentissage. Les facteurs sous-jacents s’écartent de 2 de −d, −d/3, d/3 et d, où d règle les écarts entre usines. Le décalage de la nouvelle usine est aussi relatif à 2. Tous les lots ont un bruit logarithmique simulé d’écart-type 0,08.","Mỗi nhà máy ước lượng trung bình log tỷ số wᵢ so với hệ số giả định 2. Một vòng lấy trung bình dùng trọng số 30, 40, 50 và 60 lô huấn luyện. Các hệ số thực lệch khỏi 2 lần lượt −d, −d/3, d/3 và d, với d là mức chênh giữa nhà máy. Độ lệch nhà máy mới cũng tính từ 2. Nhiễu log mô phỏng của mọi lô có độ lệch chuẩn 0,08.","Elke fabriek schat de gemiddelde logverhouding wᵢ ten opzichte van een fictieve factor 2. Eén aggregatieronde weegt de gemiddelden met 30, 40, 50 en 60 trainingspartijen. De factoren wijken −d, −d/3, d/3 en d af van 2, met d als instelling voor fabrieksverschillen. Ook de verschuiving van de nieuwe fabriek geldt ten opzichte van 2. Alle partijen hebben gesimuleerde logruis met standaardafwijking 0,08."],
+ "Rank the absolute log errors on 40 separate lots per partner, or on local calibration lots if available. The radius q is the error at ascending rank ceil((N + 1) × target fraction) among N errors. Coverage on the 40 test lots is descriptive. Transfer to another mill can violate exchangeability. The interval covers one process factor and cannot certify a footprint or the underlying records.":["Classez les erreurs logarithmiques absolues sur 40 lots distincts par partenaire ou sur les lots locaux d’étalonnage disponibles. Le rayon q est l’erreur de rang croissant ceil((N + 1) × fraction cible) parmi N erreurs. La couverture des 40 lots tests est descriptive. Le transfert peut rompre l’échangeabilité. L’intervalle porte sur un facteur de procédé et ne certifie ni l’empreinte ni les données sources.","Xếp lỗi log tuyệt đối trên 40 lô riêng mỗi đối tác hoặc các lô hiệu chuẩn tại chỗ nếu có. Bán kính q là lỗi ở hạng tăng dần ceil((N + 1) × tỷ lệ mục tiêu) trong N lỗi. Độ bao phủ trên 40 lô kiểm thử chỉ có tính mô tả. Chuyển sang nhà máy khác có thể vi phạm tính hoán đổi. Khoảng này chỉ xét một hệ số quy trình, không chứng nhận dấu chân carbon hay hồ sơ gốc.","Rangschik absolute logfouten op 40 aparte partijen per partner of op lokale kalibratiepartijen indien beschikbaar. Straal q is de fout op oplopende rang ceil((N + 1) × doelfractie) van N fouten. De dekking op 40 testpartijen is beschrijvend. Overdracht kan uitwisselbaarheid schenden. Het interval betreft één procesfactor en certificeert geen voetafdruk of onderliggende gegevens."],
+ "Pin the new process and try 120 local calibration lots. Does the shared estimate change? Compare the number of missed lots and the width of the interval.":["Épinglez le nouveau procédé et essayez 120 lots d’étalonnage locaux. L’estimation partagée change-t-elle ? Comparez le nombre de lots hors limites et la largeur de l’intervalle.","Ghim quy trình mới và thử 120 lô hiệu chuẩn tại chỗ. Ước lượng chung có đổi không? So sánh số lô ngoài khoảng và độ rộng khoảng.","Zet het nieuwe proces vast en probeer 120 lokale kalibratiepartijen. Verandert de gedeelde schatting? Vergelijk het aantal gemiste partijen en de intervalbreedte."],
+ "Shared estimate":["Estimation partagée","Ước lượng chung","Gedeelde schatting"],
+ "kg CO₂e per kg of dyed fabric":["kg CO₂e par kg de tissu teint","kg CO₂e trên kg vải nhuộm","kg CO₂e per kg geverfde stof"],
+ "Prediction interval":["Intervalle de prédiction","Khoảng dự đoán","Voorspellingsinterval"],
+ "Pooled calibration":["Étalonnage groupé","Hiệu chuẩn gộp","Gezamenlijke kalibratie"],
+ "Test coverage":["Couverture de test","Độ bao phủ kiểm thử","Testdekking"],
+ "# of # lots within bounds":["# lots sur # dans les limites","# trên # lô trong giới hạn","# van # partijen binnen de grenzen"],
+ "Local calibration":["Étalonnage local","Hiệu chuẩn tại chỗ","Lokale kalibratie"],
+ "Observed factor":["Facteur observé","Hệ số quan sát","Waargenomen factor"],
+ "Lower bound":["Borne inférieure","Cận dưới","Ondergrens"],
+ "Upper bound":["Borne supérieure","Cận trên","Bovengrens"],
+ "The pooled interval misses the new mill’s target":["L’intervalle groupé manque la cible de la nouvelle usine","Khoảng gộp không đạt mục tiêu của nhà máy mới","Het gezamenlijke interval mist het doel van de nieuwe fabriek"],
+ "Local calibration meets the target in this sample":["L’étalonnage local atteint la cible sur cet échantillon","Hiệu chuẩn tại chỗ đạt mục tiêu trên mẫu này","Lokale kalibratie haalt het doel in deze steekproef"],
+ "The pooled interval meets the target in this sample":["L’intervalle groupé atteint la cible sur cet échantillon","Khoảng gộp đạt mục tiêu trên mẫu này","Het gezamenlijke interval haalt het doel in deze steekproef"],
+ "Local calibration still falls short in this sample":["L’étalonnage local reste insuffisant sur cet échantillon","Hiệu chuẩn tại chỗ vẫn chưa đạt mục tiêu trên mẫu này","Lokale kalibratie schiet in deze steekproef nog tekort"],
+ "The pooled interval spans # kg CO₂e per kg and misses # of # lots. Check local evidence and the process unit before relying on the passport entry.":["L’intervalle groupé mesure # kg CO₂e par kg et manque # lots sur #. Vérifiez les données locales et l’unité du procédé avant d’utiliser la valeur du passeport.","Khoảng gộp rộng # kg CO₂e trên kg và bỏ sót # trên # lô. Kiểm tra dữ liệu tại chỗ và đơn vị quy trình trước khi dùng giá trị trong hộ chiếu.","Het gezamenlijke interval is # kg CO₂e per kg breed en mist # van # partijen. Controleer lokale gegevens en de proceseenheid voordat u de paspoortwaarde gebruikt."],
+ "The pooled interval covers # lots. The local interval covers # and spans # kg CO₂e per kg. Recalibration changes the bounds while the shared estimate stays fixed.":["L’intervalle groupé couvre # lots. L’intervalle local en couvre # sur une largeur de # kg CO₂e par kg. Le recalibrage modifie les bornes, l’estimation partagée reste fixe.","Khoảng gộp bao phủ # lô. Khoảng tại chỗ bao phủ # lô và rộng # kg CO₂e trên kg. Hiệu chuẩn lại làm thay đổi các cận, ước lượng chung giữ nguyên.","Het gezamenlijke interval dekt # partijen. Het lokale interval dekt # en is # kg CO₂e per kg breed. Herijking wijzigt de grenzen en laat de gedeelde schatting gelijk."]
+};
+function t(value){
+ if(lang==='en'||typeof value!=='string')return value;
+ const slot=languages.indexOf(lang)-1;
+ if(Object.hasOwn(translations,value))return translations[value][slot];
+ const numbers=[];
+ const key=value.replace(/[−-]?\d+(?:\.\d+)?/g,n=>{numbers.push(n.replace('.',','));return '#'});
+ if(!Object.hasOwn(translations,key))return /[A-Za-z]/.test(value)?value:value.replace(/(\d)\.(?=\d)/g,'$1,');
+ let i=0;
+ return translations[key][slot].replace(/#/g,()=>numbers[i++]);
+}
+function translatedModel(){
+ const m={...base};
+ for(const k of ['area','title','question','description','reference','chart','formula','exercise','x','y'])m[k]=t(base[k]);
+ m.notes=base.notes.map(t);
+ m.controls=base.controls.map(([name,unit,...range])=>[t(name),t(unit),...range]);
+ m.presets=base.presets.map(([name,values])=>[t(name),values]);
+ m.run=values=>{
+  const r=base.run(values);
+  return {...r,metrics:r.metrics.map(row=>row.map(t)),lines:r.lines.map(([name,series])=>[t(name),series]),verdict:t(r.verdict),detail:t(r.detail)};
+ };
+ return m;
+}
+const labels=[...document.querySelectorAll('.tools .tag, .tools a:first-of-type, #csv, #json, aside h2, #reset, #try .kicker, details summary, footer span, footer a, .brand small')].map(el=>[el,el.textContent]);
+const credit=document.title.slice(document.title.indexOf(' · '));
+let vals=base.controls.map(c=>c[5]),last,pinned,model;
+function renderLanguage(code){
+ applyLanguage(code);
+ model=translatedModel();
+ document.title=model.title+credit;
+ document.querySelector('meta[name=description]').content=model.question;
+ for(const [el,label] of labels)el.textContent=t(label);
+ $('presets').setAttribute('aria-label',t('Scenarios'));
+ if(pinned)pinned=record(pinned.inputs.map(x=>x.value));
+
 for(const k of ['area','question','chart','formula','exercise','reference'])$(k).textContent=model[k];
 $('area').textContent=model.area+'   /   '+model.title;
 $('unit').textContent=model.y;$('scenario').textContent=model.description;
@@ -219,6 +338,10 @@ $('notes').innerHTML=model.notes.map(s=>'<p>'+esc(s)+'</p>').join('');
 $('sliders').innerHTML=model.controls.map(([name,u,min,max,step,v],i)=>
 '<label class="control"><span class="row"><span>'+esc(name)+'</span><output id="v'+i+'" for="c'+i+'"></output></span><input id="c'+i+'" aria-label="'+esc(name)+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><span class="row ends"><span>'+fmt(min)+'</span><span>'+fmt(max)+'</span></span></label>').join('');
 $('presets').innerHTML=model.presets.map(([n],i)=>'<button data-preset="'+i+'">'+esc(n)+'</button>').join('');
+model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
+document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
+refresh();
+}
 function graph({labels,lines}){
  const plot=$('plot'),W=Math.max(248,Math.floor(plot.clientWidth)),H=W<470?228:252;
  const all=lines.flatMap(a=>a[1]),min=Math.min(...all),max=Math.max(...all),range=(max-min)||Math.abs(max)||1;
@@ -234,7 +357,7 @@ function graph({labels,lines}){
  for(const t of ticks)svg+='<path d="M'+L+' '+Y(t)+'H'+R+'" stroke="'+(t===0?'#99acb7':'#dce5eb')+'"/>'+txt(L-9,Y(t)+4,fmt(t),'end');
  const n=Math.max(1,Math.min(labels.length-1,Math.floor((R-L)/Math.max(58,...labels.map(x=>fmt(x).length*8+9)))));
  for(let i=0;i<=n;i++){let j=Math.round(i*(labels.length-1)/n);svg+=txt(X(j),B+19,fmt(labels[j]))}
- svg+=txt((L+R)/2,H-3,model.x);
+ svg+=txt(W/2,H-3,model.x);
  lines.forEach(([_,ys],j)=>{
  const path=ys.map((y,i)=>(i?'L':'M')+X(i).toFixed(2)+' '+Y(y).toFixed(2)).join('');
  svg+='<path d="'+path+'" stroke="'+colours[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-dasharray="'+['none','8 4','3 4'][j]+'"/>';
@@ -242,6 +365,8 @@ function graph({labels,lines}){
  });
  svg+='<path id="pointer" stroke="#778f9d" stroke-dasharray="3 3" fill="none"/></svg>';
  plot.innerHTML=svg+'<div id="tip" hidden></div>';
+ const axis=plot.querySelector('text:last-of-type');
+ if(axis&&axis.getComputedTextLength()>W-10){axis.setAttribute('textLength',W-10);axis.setAttribute('lengthAdjust','spacingAndGlyphs')}
  $('legend').innerHTML=lines.map(([s],i)=>'<span><i style="border-color:'+colours[i]+';border-bottom-style:'+['solid','dashed','dotted'][i]+'"></i>'+esc(s)+'</span>').join('');
  plot.onpointermove=e=>{
  const x=(e.clientX-plot.getBoundingClientRect().left)*W/plot.clientWidth,i=Math.round(Math.max(0,Math.min(1,(x-L)/(R-L)))*(labels.length-1));
@@ -252,25 +377,23 @@ function graph({labels,lines}){
  plot.onpointerleave=()=>{$('tip').hidden=true;$('pointer').removeAttribute('d')};
 }
 function rows(r){return [[model.x,...r.lines.map(x=>x[0])],...r.labels.map((v,i)=>[v,...r.lines.map(x=>x[1][i])])]}
-function record(){return {inputs:model.controls.map((c,i)=>({name:c[0],value:vals[i],unit:c[1]})),result:last}}
+function record(values=vals){return {inputs:model.controls.map((c,i)=>({name:c[0],value:values[i],unit:c[1]})),result:model.run(values.slice())}}
 function refresh(){
  last=model.run(vals.slice());
  model.controls.forEach((c,i)=>{$('v'+i).textContent=withUnit(vals[i],c[1]);$('c'+i).value=vals[i]});
  document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',String(model.presets[i][1].every((v,k)=>v===vals[k]))));
  $('metrics').innerHTML=last.metrics.map(([s,n,t])=>'<div class="card"><strong>'+esc(s)+'</strong><b>'+esc(n)+'</b><small>'+esc(t)+'</small></div>').join('');
  for(const k of ['verdict','detail'])$(k).textContent=last[k];
- $('pinned').hidden=!pinned;$('pin').textContent=pinned?'Clear comparison':'Pin comparison';
- if(pinned)$('pinned').innerHTML='<b>Saved → current</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
+ $('pinned').hidden=!pinned;$('pin').textContent=t(pinned?'Clear comparison':'Pin comparison');
+ if(pinned)$('pinned').innerHTML='<b>'+t('Saved → current')+'</b> &nbsp; '+last.metrics.map(([n,v],i)=>esc(n)+' '+esc(pinned.result.metrics[i][1])+' → '+esc(v)).join(' &nbsp; · &nbsp; ')+'<div>'+pinned.inputs.map(({name,value,unit},i)=>esc(name)+' '+withUnit(value,unit)+(value===vals[i]?'':' → '+withUnit(vals[i],unit))).join(' &nbsp; · &nbsp; ')+'</div>';
  $('data').innerHTML='<table>'+rows(last).map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+fmt(x)+'</td>':'<th>'+esc(x)+'</th>').join('')+'</tr>').join('')+'</table>';
  graph(last);
 }
-model.controls.forEach((c,i)=>$('c'+i).oninput=e=>{vals[i]=Number(e.target.value);refresh()});
-document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{vals=model.presets[i][1].slice();refresh()});
 $('reset').onclick=()=>{pinned=null;vals=model.controls.map(c=>c[5]);refresh()};
 $('pin').onclick=()=>{pinned=pinned?null:record();refresh()};
 function save(data,ext,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.download='federated-product-passports.'+ext;a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
 $('csv').onclick=()=>save(rows(last).map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'csv','text/csv');
 $('json').onclick=()=>save(JSON.stringify({model:model.title,simulation:true,version:1,formula:model.formula,assumptions:model.notes,pinned:pinned||null,current:record()},null,2),'json','application/json');
-window.addEventListener('resize',()=>graph(last));refresh();
-})();
+window.addEventListener('resize',()=>graph(last));renderLanguage(lang);
+})(model);
 </script></body></html>
