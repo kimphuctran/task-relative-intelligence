@@ -104,7 +104,7 @@ nav,footer{flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div><small>Research authors</small><div class="authors"><span>Kim Duc Tran</span> <span>Xianyi Zeng</span> <span>Xuemei Ding</span> <span>Kim Phuc Tran</span></div></div></div><div class="tools"><select id="lab-language" aria-label="Language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="vi" value="vi">Tiếng Việt</option><option lang="nl" value="nl">Nederlands</option></select><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports">GitHub ↗</a></div></nav></header>
+<header><nav class="wrap"><div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#204860"/><path d="M7 29L15 17L23 24L34 11M7 35H35" stroke="#90ecd6" stroke-width="2.4" fill="none"/><circle cx="23" cy="24" r="3" fill="white"/><circle cx="34" cy="11" r="3" fill="#90ecd6"/></svg><div><small>Research authors</small><div class="authors"><span>Kim Duc Tran</span> <span>Xianyi Zeng</span> <span>Xuemei Ding</span> <span>Kim Phuc Tran</span></div></div></div><div class="tools"><select id="lab-language" aria-label="Language"><option lang="en" value="en">English</option><option lang="fr" value="fr">Français</option><option lang="nl" value="nl">Nederlands</option><option lang="vi" value="vi">Tiếng Việt</option></select><span class="tag">RESEARCH LAB</span><a href="https://sites.google.com/view/kim-phuc-tran#h.sgnovtza0enc">All projects ↗</a><a href="https://github.com/kimphuctran/task-relative-intelligence/tree/master/experiments/federated-product-passports">GitHub ↗</a></div></nav></header>
 <main class="wrap">
 <div class="kicker" id="area"></div><h1 id="question"></h1><p id="scenario"></p>
 <div class="toolbar"><div class="buttons" id="presets" role="group" aria-label="Scenarios"></div><div class="buttons"><button id="pin" class="strong">Pin comparison</button><button id="csv">Export CSV ↓</button><button id="json">Save JSON ↓</button></div></div>
@@ -220,18 +220,15 @@ if(typeof module!=='undefined')module.exports=model;
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const languages=['en','fr','vi','nl'], storageKey='kpt-lab-language';
+const languages=['en','fr','vi','nl'];
 const picker=document.getElementById('lab-language');
 const requested=new URLSearchParams(location.search).get('lang');
-let preferred;
-try{preferred=localStorage.getItem(storageKey)}catch{}
-let lang=[requested,preferred,'en'].find(code=>languages.includes(code));
+let lang=languages.includes(requested)?requested:'en';
 function applyLanguage(code){
  lang=code;
  document.documentElement.lang=lang;
  picker.value=lang;
  picker.setAttribute('aria-label',t('Language'));
- try{localStorage.setItem(storageKey,lang)}catch{}
 }
 picker.onchange=()=>{
  const next=picker.value;
