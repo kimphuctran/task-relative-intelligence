@@ -1,5 +1,7 @@
 # Task-relative intelligence
 
+**English** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Tiếng Việt](README.vi.md)
+
 [Kim Phuc Tran](https://sites.google.com/view/kim-phuc-tran) · ENSAIT, Université de Lille · GEMTEX
 
 ## When do two inspectors beat the fallback under a change in conditions?
